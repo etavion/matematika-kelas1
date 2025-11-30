@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Matematika Kelas 1</title>
+<style>
+body { font-family: 'Comic Sans MS', Arial, sans-serif; background: linear-gradient(to bottom, #fffbf0, #d0f0fd); padding: 20px; }
+h1 { text-align: center; color: #e67e22; }
+#timer { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 10px; color:#27ae60; }
+#progress-container { width: 100%; background: #ddd; border-radius: 10px; margin-bottom: 20px; height: 20px; }
+#progress-bar { width: 0%; height: 100%; background: #3498db; border-radius: 10px; transition: width 0.3s; }
+.soal { margin-bottom: 20px; background: #fff9e5; padding: 15px; border-radius: 12px; box-shadow: 0 0 8px rgba(0,0,0,0.2); }
+.jawaban label { display: block; margin: 5px 0; cursor: pointer; padding: 8px; border-radius: 8px; border: 1px solid transparent; transition: 0.2s; font-size: 16px; }
+.jawaban input[type=radio] { margin-right: 10px; }
+.jawaban label:hover { background-color: #f5f6fa; }
+.correct { background-color: #d4edda !important; color: #155724; border-color: #28a745 !important; }
+.wrong { background-color: #f8d7da !important; color: #721c24; border-color: #dc3545 !important; }
+.result { font-size: 24px; text-align: center; margin-top: 20px; font-weight: bold; color: #c0392b; }
+button { display: block; margin: 20px auto; padding: 12px 25px; font-size: 18px; background: #e67e22; color: white; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px #d35400; }
+button:active { box-shadow: 0 2px #d35400; transform: translateY(2px); }
+svg { margin-top: 10px; margin-bottom:10px; }
+@media(max-width:600px){ .jawaban label{font-size:14px; padding:6px;} }
+</style>
+</head>
+<body>
+
+<h1>Kuis Matematika Kelas 1</h1>
+<div id="timer">20:00</div>
+<div id="progress-container"><div id="progress-bar"></div></div>
+
+<form id="kuisForm"></form>
+
+<div class="result" id="result"></div>
+<button id="selesaiBtn">Selesai</button>
+
+<script>
+// 20 soal lengkap dengan ilustrasi
+const soalData = [
+{
+soal:"Hitung jumlah bintang di tabel:", 
+ilustrasi:`<table border="1" cellpadding="10" style="text-align:center;">
+<tr><th>⭐</th><th>⭐</th><th>⭐</th></tr>
+<tr><th>⭐</th><th>⭐</th><th></th></tr>
+</table>`,
+pilihan:["4","5","6","3"], jawaban:"5"
+},
+{
+soal:"Tulis angka dari gambar kucing (4 ekor kucing):", 
+ilustrasi:`<svg width="200" height="50">
+<rect x="10" y="10" width="30" height="30" fill="orange"/>
+<rect x="50" y="10" width="30" height="30" fill="orange"/>
+<rect x="90" y="10" width="30" height="30" fill="orange"/>
+<rect x="130" y="10" width="30" height="30" fill="orange"/>
+</svg>`,
+pilihan:["3","4","5","6"], jawaban:"4"
+},
+{
+soal:"Bandingkan jumlah buah di tabel:", 
+ilustrasi:`<table border="1" cellpadding="10" style="text-align:center;">
+<tr><th>🍎</th><td>🍎🍎🍎</td></tr>
+<tr><th>🍌</th><td>🍌🍌</td></tr>
+</table>`,
+pilihan:[">","<","=","Tidak tahu"], jawaban:">"
+},
+{
+soal:"Hitung maju dari 1 sampai 5: 1,2,3,...", ilustrasi:"", pilihan:["4,5","3,4","5,6","2,3"], jawaban:"4,5"
+},
+{
+soal:"Hitung mundur dari 5 sampai 1: 5,4,...", ilustrasi:"", pilihan:["3,2,1","4,3,2","2,1,0","1,2,3"], jawaban:"3,2,1"
+},
+{
+soal:"Pasangkan angka dengan gambar mobil", ilustrasi:`<table border="1" cellpadding="10">
+<tr><th>Angka</th><th>Mobil</th></tr>
+<tr><td>3</td><td>🚗🚗🚗</td></tr>
+<tr><td>5</td><td>🚗🚗🚗🚗🚗</td></tr>
+</table>`, pilihan:["Benar","Salah"], jawaban:"Benar"
+},
+{
+soal:"Ani punya 3 apel. Temannya memberi 2 apel lagi. Berapa apel Ani sekarang?", ilustrasi:`<svg width="250" height="50">
+<circle cx="20" cy="25" r="10" fill="red"/>
+<circle cx="50" cy="25" r="10" fill="red"/>
+<circle cx="80" cy="25" r="10" fill="red"/>
+<circle cx="110" cy="25" r="10" fill="red"/>
+<circle cx="140" cy="25" r="10" fill="red"/>
+</svg>`, pilihan:["4","5","6","3"], jawaban:"5"
+},
+{
+soal:"Budi punya 5 permen. Ia makan 2 permen. Berapa permen tersisa?", ilustrasi:`<svg width="250" height="50">
+<rect x="10" y="10" width="15" height="15" fill="pink"/>
+<rect x="30" y="10" width="15" height="15" fill="pink"/>
+<rect x="50" y="10" width="15" height="15" fill="pink"/>
+<rect x="70" y="10" width="15" height="15" fill="pink"/>
+<rect x="90" y="10" width="15" height="15" fill="pink"/>
+</svg>`, pilihan:["3","2","5","1"], jawaban:"3"
+},
+{
+soal:"Benda mana berbentuk lingkaran?", ilustrasi:`<svg width="100" height="50"><circle cx="30" cy="25" r="15" fill="blue"/><rect x="60" y="10" width="20" height="20" fill="red"/></svg>`, pilihan:["Bola","Buku","Meja","Kotak"], jawaban:"Bola"
+},
+{
+soal:"Kelompokkan benda berdasarkan warna. Berapa merah?", ilustrasi:`<svg width="150" height="30"><rect x="0" y="0" width="20" height="20" fill="red"/><rect x="25" y="0" width="20" height="20" fill="red"/><rect x="50" y="0" width="20" height="20" fill="red"/><rect x="75" y="0" width="20" height="20" fill="green"/><rect x="100" y="0" width="20" height="20" fill="green"/></svg>`, pilihan:["2","3","4","1"], jawaban:"3"
+},
+{
+soal:"Susun bentuk bangun: 2 segitiga + 1 persegi = ?", ilustrasi:`<svg width="200" height="50"><polygon points="10,40 30,10 50,40" fill="green"/><polygon points="60,40 80,10 100,40" fill="green"/><rect x="120" y="10" width="30" height="30" fill="blue"/></svg>`, pilihan:["2","3","1","4"], jawaban:"3"
+},
+{
+soal:"Urai bentuk bangun persegi menjadi kotak kecil:", ilustrasi:`<svg width="50" height="50"><rect x="0" y="0" width="50" height="50" fill="purple"/></svg>`, pilihan:["2","4","3","1"], jawaban:"4"
+},
+{
+soal:"Bandingkan panjang benda: Pensil 7 cm, Penghapus 3 cm. Mana lebih panjang?", ilustrasi:`<div>Pensil: <div style="display:inline-block; width:70px; height:20px; background-color:blue;"></div></div>
+<div>Penghapus: <div style="display:inline-block; width:30px; height:20px; background-color:red;"></div></div>`, pilihan:["Pensil","Penghapus","Sama","Tidak tahu"], jawaban:"Pensil"
+},
+{
+soal:"Urutkan panjang benda dari pendek ke panjang (Penghapus, Pensil, Penggaris)", ilustrasi:`<div>Penghapus: <div style="display:inline-block; width:30px; height:20px; background-color:red;"></div></div>
+<div>Pensil: <div style="display:inline-block; width:50px; height:20px; background-color:blue;"></div></div>
+<div>Penggaris: <div style="display:inline-block; width:90px; height:20px; background-color:green;"></div></div>`, pilihan:["Penghapus,Pensil,Penggaris","Penggaris,Pensil,Penghapus","Pensil, Penghapus,Penggaris","Sama semua"], jawaban:"Penghapus,Pensil,Penggaris"
+},
+{
+soal:"Nilai tempat puluhan dan satuan: 13 apel", ilustrasi:`<svg width="250" height="50"><circle cx="20" cy="25" r="10" fill="red"/><circle cx="50" cy="25" r="10" fill="red"/><circle cx="80" cy="25" r="10" fill="red"/><circle cx="110" cy="25" r="10" fill="red"/><circle cx="140" cy="25" r="10" fill="red"/><circle cx="170" cy="25" r="10" fill="red"/><circle cx="200" cy="25" r="10" fill="red"/><circle cx="230" cy="25" r="10" fill="red"/><circle cx="260" cy="25" r="10" fill="red"/><circle cx="290" cy="25" r="10" fill="red"/><circle cx="320" cy="25" r="10" fill="red"/><circle cx="350" cy="25" r="10" fill="red"/><circle cx="380" cy="25" r="10" fill="red"/></svg>`, pilihan:["10,3","1,3","10,0","0,3"], jawaban:"10,3"
+},
+{
+soal:"Hitung maju + mundur: 2,3,4,...6,5,4. Angka terakhir?", ilustrasi:"", pilihan:["5","4","6","3"], jawaban:"4"
+},
+{
+soal:"Pasangkan gambar hewan: anjing 2, kucing 3. Berapa pasangan anjing?", ilustrasi:`<svg width="150" height="50"><rect x="0" y="10" width="20" height="20" fill="brown"/><rect x="30" y="10" width="20" height="20" fill="brown"/><rect x="70" y="10" width="20" height="20" fill="gray"/><rect x="100" y="10" width="20" height="20" fill="gray"/><rect x="130" y="10" width="20" height="20" fill="gray"/></svg>`, pilihan:["1","2","3","0"], jawaban:"2"
+},
+{
+soal:"Rina punya 4 balon, diberi 3 balon lagi. Total balon?", ilustrasi:`<svg width="250" height="50"><circle cx="20" cy="25" r="10" fill="pink"/><circle cx="50" cy="25" r="10" fill="pink"/><circle cx="80" cy="25" r="10" fill="pink"/><circle cx="110" cy="25" r="10" fill="pink"/><circle cx="140" cy="25" r="10" fill="pink"/><circle cx="170" cy="25" r="10" fill="pink"/><circle cx="200" cy="25" r="10" fill="pink"/></svg>`, pilihan:["6","7","8","9"], jawaban:"7"
+},
+{
+soal:"Tom memiliki 6 kue, dimakan 4. Sisa kue?", ilustrasi:`<svg width="150" height="50"><rect x="0" y="10" width="20" height="20" fill="brown"/><rect x="25" y="10" width="20" height="20" fill="brown"/><rect x="50" y="10" width="20" height="20" fill="brown"/><rect x="75" y="10" width="20" height="20" fill="brown"/><rect x="100" y="10" width="20" height="20" fill="brown"/><rect x="125" y="10" width="20" height="20" fill="brown"/></svg>`, pilihan:["1","2","3","4"], jawaban:"2"
+},
+{
+soal:"Kelompokkan bentuk: 🔺2, ⬛3, 🔵4. Banyak segitiga?", ilustrasi:`<svg width="200" height="50"><polygon points="10,40 30,10 50,40" fill="green"/><polygon points="60,40 80,10 100,40" fill="green"/><rect x="120" y="10" width="20" height="20" fill="blue"/><rect x="150" y="10" width="20" height="20" fill="blue"/><rect x="180" y="10" width="20" height="20" fill="blue"/><circle cx="50" cy="25" r="10" fill="red"/><circle cx="80" cy="25" r="10" fill="red"/><circle cx="110" cy="25" r="10" fill="red"/><circle cx="140" cy="25" r="10" fill="red"/></svg>`, pilihan:["2","3","4","5"], jawaban:"2"
+}
+];
+
+let jawabanUser = JSON.parse(localStorage.getItem("jawabanUser1")) || {};
+const form = document.getElementById("kuisForm");
+const progressBar = document.getElementById("progress-bar");
+
+function renderSoal(){
+  form.innerHTML = "";
+  soalData.forEach((s,index)=>{
+    const div = document.createElement("div");
+    div.className = "soal";
+    div.innerHTML = `<strong>${index+1}. ${s.soal}</strong>${s.ilustrasi}<div class="jawaban"></div>`;
+    const jawabanDiv = div.querySelector(".jawaban");
+    s.pilihan.forEach(pil=>{
+      const checked = jawabanUser[index] === pil ? "checked" : "";
+      const id = `soal${index}_${pil}`;
+      jawabanDiv.innerHTML += `
+        <label for="${id}">
+          <input type="radio" name="soal${index}" id="${id}" value="${pil}" ${checked}> ${pil}
+        </label>
+      `;
+    });
+    form.appendChild(div);
+  });
+
+  form.querySelectorAll("input[type=radio]").forEach(input=>{
+    input.addEventListener("change",(e)=>{
+      const idx = parseInt(e.target.name.replace("soal",""));
+      jawabanUser[idx] = e.target.value;
+      localStorage.setItem("jawabanUser1",JSON.stringify(jawabanUser));
+      updateProgress();
+    });
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  let answered = Object.keys(jawabanUser).length;
+  let percent = (answered/soalData.length)*100;
+  progressBar.style.width = percent+"%";
+}
+
+renderSoal();
+
+// Timer
+let timeLeft = 20*60;
+const timerEl = document.getElementById("timer");
+const timer = setInterval(()=>{
+  let minutes = Math.floor(timeLeft/60);
+  let seconds = timeLeft%60;
+  timerEl.textContent = `${minutes.toString().padStart(2,"0")}:${seconds.toString().padStart(2,"0")}`;
+  if(timeLeft>600) timerEl.style.color="#27ae60";
+  else if(timeLeft>300) timerEl.style.color="#f1c40f";
+  else timerEl.style.color="#e74c3c";
+  if(timeLeft<=0){ clearInterval(timer); selesai(); }
+  timeLeft--;
+},1000);
+
+document.getElementById("selesaiBtn").addEventListener("click",selesai);
+
+function selesai(){
+  clearInterval(timer);
+  let score = 0;
+  soalData.forEach((s,index)=>{
+    const div = form.children[index];
+    const pilihanEls = div.querySelectorAll("input");
